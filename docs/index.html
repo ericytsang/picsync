@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pic Sync</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+      color: #1c1c1c;
+      background: #fff;
+    }
+    main {
+      max-width: 38rem;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+    h1 {
+      font-size: 1.75rem;
+      margin: 0 0 0.5rem;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 2rem 0 0.5rem;
+    }
+    a { color: #0842a0; }
+    code {
+      font-family: ui-monospace, monospace;
+      font-size: 0.95em;
+    }
+    li { margin: 0.4rem 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Pic Sync</h1>
+  <p>Pic Sync backs up photos and videos from your phone onto your computer. This page is where you download that computer app.</p>
+  <p>The phone button “Send link to my computer” shares <a href="https://ericytsang.github.io/picsync/">https://ericytsang.github.io/picsync/</a>.</p>
+
+  <h2>Downloads</h2>
+  <p id="release-status">These files are attached to a GitHub Release. Until a release is published, each link opens the Releases page.</p>
+  <ul>
+    <li>
+      <a data-asset-suffix=".msi" data-asset-contains="PicSync-" href="https://github.com/ericytsang/picsync/releases/latest">PicSync-&lt;version&gt;.msi</a>
+      — Windows installer
+    </li>
+    <li>
+      <a data-asset-suffix=".dmg" data-asset-contains="PicSync-" href="https://github.com/ericytsang/picsync/releases/latest">PicSync-&lt;version&gt;.dmg</a>
+      — macOS disk image
+    </li>
+    <li>
+      <a data-asset-suffix=".jar" data-asset-contains="windows-x64" href="https://github.com/ericytsang/picsync/releases/latest">PicSync-windows-x64-&lt;version&gt;.jar</a>
+      — Windows program, needs Java 21
+    </li>
+    <li>
+      <a data-asset-suffix=".jar" data-asset-contains="macos-x64" href="https://github.com/ericytsang/picsync/releases/latest">PicSync-macos-x64-&lt;version&gt;.jar</a>
+      — macOS program, needs Java 21
+    </li>
+  </ul>
+  <p><code>&lt;version&gt;</code> is the version in <code>app/picsync/version.gradle</code> in the app repository (currently 0.1.0). There is no Linux download on this page.</p>
+
+  <h2>Install the Windows installer</h2>
+  <ol>
+    <li>Download <code>PicSync-&lt;version&gt;.msi</code>.</li>
+    <li>Open it. If SmartScreen says Windows protected your PC, choose More info, then Run anyway. The installer is unsigned, so that warning is expected.</li>
+    <li>Finish the installer and open Pic Sync.</li>
+  </ol>
+
+  <h2>Install the macOS disk image</h2>
+  <ol>
+    <li>Download <code>PicSync-&lt;version&gt;.dmg</code>.</li>
+    <li>Open it. If Gatekeeper says the app cannot be opened because Apple cannot check it for malicious software, open System Settings, Privacy &amp; Security, and choose Open Anyway. The disk image is unsigned, so that warning is expected.</li>
+    <li>Open Pic Sync from the disk image.</li>
+  </ol>
+
+  <h2>Run a jar</h2>
+  <ol>
+    <li>Install Java 21.</li>
+    <li>Download the jar for that computer. <code>PicSync-windows-x64-&lt;version&gt;.jar</code> runs on Windows. <code>PicSync-macos-x64-&lt;version&gt;.jar</code> runs on a Mac. Each file contains that system's libraries, so they are not interchangeable.</li>
+    <li>In a terminal, run <code>java -jar</code> with the file. For example: <code>java -jar PicSync-windows-x64-&lt;version&gt;.jar</code>.</li>
+  </ol>
+
+  <h2>These builds are unsigned</h2>
+  <p>SmartScreen on Windows and Gatekeeper on macOS may warn you. These early builds are unsigned. That warning is expected. Microsoft Store signing and Apple notarization are not part of this download.</p>
+</main>
+<script>
+(function () {
+  var status = document.getElementById("release-status");
+  var links = document.querySelectorAll("a[data-asset-suffix]");
+  fetch("https://api.github.com/repos/ericytsang/picsync/releases/latest", {
+    headers: { "Accept": "application/vnd.github+json" }
+  }).then(function (response) {
+    if (!response.ok) {
+      throw new Error("release request measured status " + response.status);
+    }
+    return response.json();
+  }).then(function (release) {
+    var assets = release.assets || [];
+    var names = [];
+    var index;
+    for (index = 0; index < assets.length; index = index + 1) {
+      names.push(assets[index].name);
+    }
+    status.textContent = "Latest release " + release.tag_name + ". Files measured: " + (names.length === 0 ? "none" : names.join(", ")) + ".";
+    var linkIndex;
+    for (linkIndex = 0; linkIndex < links.length; linkIndex = linkIndex + 1) {
+      var link = links[linkIndex];
+      var suffix = link.getAttribute("data-asset-suffix");
+      var contains = link.getAttribute("data-asset-contains");
+      var matched = [];
+      var assetIndex;
+      for (assetIndex = 0; assetIndex < assets.length; assetIndex = assetIndex + 1) {
+        var asset = assets[assetIndex];
+        var name = asset.name;
+        if (name.slice(name.length - suffix.length) === suffix && name.indexOf(contains) !== -1) {
+          matched.push(asset);
+        }
+      }
+      if (matched.length === 1) {
+        link.href = matched[0].browser_download_url;
+        link.textContent = matched[0].name;
+      } else if (matched.length > 1) {
+        var matchedNames = [];
+        var matchedIndex;
+        for (matchedIndex = 0; matchedIndex < matched.length; matchedIndex = matchedIndex + 1) {
+          matchedNames.push(matched[matchedIndex].name);
+        }
+        link.insertAdjacentText("afterend", " (more than one file matched: " + matchedNames.join(", ") + ")");
+      }
+    }
+  }).catch(function (error) {
+    status.textContent = "No published release could be read (" + error.message + "). The links open the Releases page.";
+  });
+})();
+</script>
+</body>
+</html>
